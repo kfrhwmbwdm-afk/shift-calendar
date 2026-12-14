@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='66' font-size='54' text-anchor='middle'%3E%F0%9F%97%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>주·야·비 근무 &amp; 연가·병가 달력</title>
+<!-- v2.7 force cache update: text-align center on all headers -->
 <style>
   :root {
     --bg: #f6f7f9;
@@ -1306,9 +1307,9 @@
         <div class="cp-cal-grid" id="cpCalGrid"></div>
       </section>
 
-      <div class="cp-roster-head">
-        <h2 id="cpRosterHead"></h2>
-        <div class="cp-chips" id="cpChips">
+      <div class="cp-roster-head" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:100%; margin:16px 0 10px;">
+        <h2 id="cpRosterHead" style="font-size:20px; font-weight:900; text-align:center; width:100%; margin:0 0 10px; letter-spacing:-0.02em;"></h2>
+        <div class="cp-chips" id="cpChips" style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; width:100%;">
           <button type="button" class="cp-chip active" data-cp="all">전체</button>
           <button type="button" class="cp-chip" data-cp="연일">연일</button>
           <button type="button" class="cp-chip" data-cp="강동">강동</button>
@@ -2640,7 +2641,7 @@ window.__initShiftApp = function(loginUser) {
       if (group.length === 0) return;
 
       if (cpFilter === 'offOnly') {
-        html += `<div class="cp-group-title">${cp}검문소 (${group.length}명)</div>`;
+        html += `<div class="cp-group-title" style="font-size:20px; font-weight:900; text-align:center; margin:18px 0 10px; padding:10px 14px; border-radius:12px; background:rgba(37,99,235,0.12); border:1.5px solid rgba(37,99,235,0.35);">${cp}검문소 (${group.length}명)</div>`;
         html += `<div class="cp-subhead is-rest"><span>⚪ 휴무 · 비번자</span><span>${group.length}명</span></div>`;
         html += `<table class="cp-tbl">${colgroupHtml}<thead><tr><th>이름</th><th>조</th><th>상태</th><th>시간</th></tr></thead><tbody>${buildRows(group)}</tbody></table>`;
         return;
@@ -2666,7 +2667,7 @@ window.__initShiftApp = function(loginUser) {
       const absentList = absentAll.map(x => x.s);
       const restList = restAll.map(x => x.s);
 
-      html += `<div class="cp-group-title">${cp}검문소 (${group.length}명)</div>`;
+      html += `<div class="cp-group-title" style="font-size:20px; font-weight:900; text-align:center; margin:18px 0 10px; padding:10px 14px; border-radius:12px; background:rgba(37,99,235,0.12); border:1.5px solid rgba(37,99,235,0.35);">${cp}검문소 (${group.length}명)</div>`;
       if (nowWorkingList.length > 0) {
         const label = isViewingToday ? `🟢 지금 근무중 (${isNowDayShift ? '주간 07:00~19:00' : '야간 19:00~07:00'})` : '☀️ 주간 근무';
         html += `<div class="cp-subhead is-work"><span>${label}</span><span>${nowWorkingList.length}명</span></div>`;
