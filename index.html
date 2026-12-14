@@ -91,6 +91,11 @@
     margin: 0 auto;
     padding: max(14px, env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
   }
+  @media (display-mode: standalone) {
+    .app {
+      padding-top: max(58px, calc(env(safe-area-inset-top) + 14px));
+    }
+  }
 
   /* Header */
   .topbar {
