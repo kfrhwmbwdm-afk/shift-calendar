@@ -2863,7 +2863,7 @@ window.__initShiftApp = function(loginUser) {
     return found ? importStaffObject(found) : false;
   };
   window.__autoSyncStaffProfile = function(name) {
-    if (!name || name === OWNER_NAME) return false;
+    if (!name || name === '내 달력') return false;
     const found = STAFF.find(s => s.name === name);
     if (!found) return false;
     return importStaffObject(found);
