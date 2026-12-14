@@ -80,6 +80,8 @@
   html, body {
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
+    max-width: 100%;
     background: var(--bg);
     color: var(--text);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
@@ -816,11 +818,13 @@
   .cp-group-title { font-size: 14px; font-weight: 800; margin: 10px 0 6px; }
   .cp-group-title:first-child { margin-top: 0; }
   table.cp-tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-  table.cp-tbl th { text-align: left; font-size: 11.5px; color: var(--text-sub); font-weight: 700; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  table.cp-tbl th { text-align: left; font-size: 11.5px; color: var(--text-sub); font-weight: 700; padding: 6px 3px; border-bottom: 1px solid var(--border); }
+  table.cp-tbl th:first-child, table.cp-tbl td:first-child { padding-left: 6px; }
+  table.cp-tbl th:last-child, table.cp-tbl td:last-child { padding-right: 4px; }
   table.cp-tbl th:nth-child(2), table.cp-tbl td:nth-child(2),
   table.cp-tbl th:nth-child(3), table.cp-tbl td:nth-child(3) { text-align: center; }
   table.cp-tbl th:nth-child(4), table.cp-tbl td:nth-child(4) { text-align: right; }
-  table.cp-tbl td { padding: 7px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table.cp-tbl td { padding: 7px 3px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   table.cp-tbl tr:last-child td { border-bottom: none; }
   table.cp-tbl tr { cursor: pointer; }
   table.cp-tbl tr.is-working-row { background: rgba(22, 163, 74, 0.07); }
@@ -858,9 +862,9 @@
   .cp-team-b { color: #059669; }
   .cp-team-c { color: #d97706; }
   .cp-time-now {
-    display: inline-block; padding: 2px 6px; border-radius: 6px;
+    display: inline-block; padding: 2px 5px; border-radius: 6px;
     background: rgba(22, 163, 74, 0.15); border: 1px solid rgba(22, 163, 74, 0.42);
-    color: #15803d; font-weight: 800; font-size: 11.5px;
+    color: #15803d; font-weight: 800; font-size: 11px;
   }
   @media (prefers-color-scheme: dark) {
     table.cp-tbl tr.is-working-row { background: rgba(74, 222, 128, 0.09); }
@@ -876,9 +880,9 @@
       color: #4ade80;
     }
   }
-  .cp-name-pill { display: inline-block; width: 62px; text-align: center; box-sizing: border-box; padding: 3px 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 800; font-size: 13px; flex-shrink: 0; }
-  .cp-name-wrap { display: flex; align-items: center; gap: 6px; }
-  .cp-name-wrap .cp-call-pill { margin-left: 0; flex-shrink: 0; }
+  .cp-name-pill { display: inline-flex; align-items: center; justify-content: center; width: 56px; text-align: center; box-sizing: border-box; padding: 3px 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 800; font-size: 12.5px; flex-shrink: 0; }
+  .cp-name-wrap { display: flex; align-items: center; gap: 5px; }
+  .cp-name-wrap .cp-call-pill { margin-left: 0; padding: 3px 6px; min-height: 22px; font-size: 11.5px; flex-shrink: 0; }
   .cp-name-pill.is-sel { background: rgba(37, 99, 235, 0.12); border-color: var(--accent); color: var(--accent); }
   .cp-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
   .cp-summary-bar {
@@ -893,10 +897,14 @@
     font-size: 11.5px; font-weight: 800; padding: 5px 8px; border-radius: 7px;
     margin: 8px 0 4px; display: flex; align-items: center; justify-content: space-between;
   }
-  .cp-subhead.is-work { background: rgba(22, 163, 74, 0.1); color: #15803d; }
-  .cp-subhead.is-rest { background: var(--surface-2); color: var(--text-sub); }
+  .cp-subhead.is-work { background: rgba(22, 163, 74, 0.12); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.25); }
+  .cp-subhead.is-shift { background: rgba(37, 99, 235, 0.1); color: #1d4ed8; border: 1px solid rgba(37, 99, 235, 0.22); }
+  .cp-subhead.is-absent { background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.22); }
+  .cp-subhead.is-rest { background: var(--surface-2); color: var(--text-sub); border: 1px solid var(--border); }
   @media (prefers-color-scheme: dark) {
-    .cp-subhead.is-work { background: rgba(74, 222, 128, 0.14); color: #4ade80; }
+    .cp-subhead.is-work { background: rgba(74, 222, 128, 0.14); color: #4ade80; border-color: rgba(74, 222, 128, 0.3); }
+    .cp-subhead.is-shift { background: rgba(96, 165, 250, 0.14); color: #60a5fa; border-color: rgba(96, 165, 250, 0.3); }
+    .cp-subhead.is-absent { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.3); }
   }
   .roster-upload-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -2579,7 +2587,7 @@ window.__initShiftApp = function(loginUser) {
       return 'cp-team';
     };
 
-    const colgroupHtml = '<colgroup><col style="width:38%"><col style="width:12%"><col style="width:19%"><col style="width:31%"></colgroup>';
+    const colgroupHtml = '<colgroup><col style="width:36%"><col style="width:11%"><col style="width:19%"><col style="width:34%"></colgroup>';
 
     const nowDt = new Date();
     const isViewingToday = (nowDt.getFullYear() === 2026 && nowDt.getMonth() === 11 && nowDt.getDate() === selectedDay);
@@ -2634,27 +2642,44 @@ window.__initShiftApp = function(loginUser) {
         return;
       }
 
-      // 오늘 근무조(주·야)에 속한 사람은 근무자 + 같은 조 휴무/병가/휴직을 같은 조 밑에 붙이고, 비번조는 아래로 분리
-      const dutyTeams = group.filter(s => getBaseShift(s.team, selectedDay) !== '비');
-      const restTeam = group.filter(s => getBaseShift(s.team, selectedDay) === '비');
-
-      dutyTeams.sort((a, b) => {
-        const ta = dutyTeamOrder(a.team), tb = dutyTeamOrder(b.team);
-        if (ta !== tb) return ta - tb;
-        const wa = isWorkingCode(getDayStatus(a, selectedDay).code) ? 0 : 1;
-        const wb = isWorkingCode(getDayStatus(b, selectedDay).code) ? 0 : 1;
-        return wa - wb;
+      // 오늘 근무조 / 교대조 / 결원 / 비번조를 직관적으로 분리
+      const workingAll = [];
+      const absentAll = [];
+      const restAll = [];
+      group.forEach(s => {
+        const st = getDayStatus(s, selectedDay);
+        if (isWorkingCode(st.code)) workingAll.push({ s, st });
+        else if (getBaseShift(s.team, selectedDay) !== '비') absentAll.push({ s, st });
+        else restAll.push({ s, st });
       });
 
-      const activeCnt = dutyTeams.filter(s => isWorkingCode(getDayStatus(s, selectedDay).code)).length;
+      const nowWorkingList = isViewingToday
+        ? workingAll.filter(x => isTimeActiveNow(x.st)).map(x => x.s)
+        : workingAll.filter(x => x.st.time.includes('07:00~19:00')).map(x => x.s);
+      const otherShiftList = isViewingToday
+        ? workingAll.filter(x => !isTimeActiveNow(x.st)).map(x => x.s)
+        : workingAll.filter(x => !x.st.time.includes('07:00~19:00')).map(x => x.s);
+      const absentList = absentAll.map(x => x.s);
+      const restList = restAll.map(x => x.s);
+
       html += `<div class="cp-group-title">${cp}검문소 (${group.length}명)</div>`;
-      if (dutyTeams.length > 0) {
-        html += `<div class="cp-subhead is-work"><span>🟢 오늘 근무조 (근무 ${activeCnt}명 · 결원 ${dutyTeams.length - activeCnt}명)</span><span>${dutyTeams.length}명</span></div>`;
-        html += `<table class="cp-tbl">${colgroupHtml}<thead><tr><th>이름</th><th>조</th><th>상태</th><th>시간</th></tr></thead><tbody>${buildRows(dutyTeams)}</tbody></table>`;
+      if (nowWorkingList.length > 0) {
+        const label = isViewingToday ? `🟢 지금 근무중 (${isNowDayShift ? '주간 07:00~19:00' : '야간 19:00~07:00'})` : '☀️ 주간 근무';
+        html += `<div class="cp-subhead is-work"><span>${label}</span><span>${nowWorkingList.length}명</span></div>`;
+        html += `<table class="cp-tbl">${colgroupHtml}<thead><tr><th>이름</th><th>조</th><th>상태</th><th>시간</th></tr></thead><tbody>${buildRows(nowWorkingList)}</tbody></table>`;
       }
-      if (restTeam.length > 0) {
-        html += `<div class="cp-subhead is-rest"><span>⚪ 비번조</span><span>${restTeam.length}명</span></div>`;
-        html += `<table class="cp-tbl">${colgroupHtml}<thead><tr><th>이름</th><th>조</th><th>상태</th><th>시간</th></tr></thead><tbody>${buildRows(restTeam)}</tbody></table>`;
+      if (otherShiftList.length > 0) {
+        const label = isViewingToday ? `🔵 오늘 교대조 (${isNowDayShift ? '야간 19:00~07:00' : '주간 07:00~19:00'})` : '🌙 야간 근무';
+        html += `<div class="cp-subhead is-shift"><span>${label}</span><span>${otherShiftList.length}명</span></div>`;
+        html += `<table class="cp-tbl">${colgroupHtml}<thead><tr><th>이름</th><th>조</th><th>상태</th><th>시간</th></tr></thead><tbody>${buildRows(otherShiftList)}</tbody></table>`;
+      }
+      if (absentList.length > 0) {
+        html += `<div class="cp-subhead is-absent"><span>🔴 결원 (휴무·병가·연가·공가)</span><span>${absentList.length}명</span></div>`;
+        html += `<table class="cp-tbl">${colgroupHtml}<thead><tr><th>이름</th><th>조</th><th>상태</th><th>시간</th></tr></thead><tbody>${buildRows(absentList)}</tbody></table>`;
+      }
+      if (restList.length > 0) {
+        html += `<div class="cp-subhead is-rest"><span>⚪ 비번조</span><span>${restList.length}명</span></div>`;
+        html += `<table class="cp-tbl">${colgroupHtml}<thead><tr><th>이름</th><th>조</th><th>상태</th><th>시간</th></tr></thead><tbody>${buildRows(restList)}</tbody></table>`;
       }
     });
     card.innerHTML = html;
