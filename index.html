@@ -1188,7 +1188,7 @@
       <div class="sub" id="patternSubtitle">12시간 교대 (1일 4시간 = 12시간 · 8시간=1일 환산)</div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-      <button type="button" class="btn-ghost" id="headerLoginBtn" onclick="window.openLoginModal && window.openLoginModal()" style="font-weight:800;border-color:var(--accent);color:var(--accent);padding:6px 14px;min-width:110px;cursor:pointer;">🔐 로그인 · <span id="headerLoginName">김두정</span> ▾</button>
+      <div class="btn-ghost" id="headerLoginBtn" style="font-weight:800;border-color:var(--accent);color:var(--accent);padding:6px 12px;cursor:default;pointer-events:none;">👤 <span id="headerLoginName">김두정</span></div>
       <button class="btn-ghost" id="openSettingsBtn" style="padding:6px 9px;" aria-label="근무·연가 설정">⚙️</button>
       <button type="button" class="btn-ghost" id="lockAppBtn" style="padding:6px 9px;" aria-label="화면 잠금">🔒</button>
     </div>
@@ -1636,8 +1636,8 @@
       const s = (window.__STAFF || []).find(x => x.name === activeProfile);
       const disp = s ? s.name : (activeProfile && activeProfile !== '내 달력' ? activeProfile : '');
       btnEl.innerHTML = disp
-        ? `🔐 로그인 · <span id="headerLoginName">${disp}</span> ▾`
-        : `🔐 로그인 <span id="headerLoginName" style="display:none;"></span> ▾`;
+        ? `👤 <span id="headerLoginName">${disp}</span>`
+        : `👤 <span id="headerLoginName" style="display:none;"></span>`;
     }
     if (typeof window.__renderProfileDropdown === 'function') window.__renderProfileDropdown('');
   }
@@ -1999,6 +1999,7 @@
 
   // Login modal open handler
   function openLoginModal() {
+    if (window.__LOGGED_IN_USER) return;
     const modal = document.getElementById('loginModal');
     if (!modal) return;
     if (typeof window.__renderLoginModalList === 'function') {
