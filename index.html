@@ -1125,10 +1125,80 @@
     font-size: 11.5px; color: var(--text-sub); line-height: 1.45; margin-top: 8px; text-align: center;
   }
 
+
+  /* PIN Lock Screen */
+  #pinLockScreen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .pin-box {
+    width: 100%; max-width: 330px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 24px 20px; text-align: center;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.16);
+  }
+  .pin-title { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+  .pin-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 18px; }
+  .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
+  .pin-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--border); background: transparent;
+    transition: all 0.12s ease;
+  }
+  .pin-dot.filled { background: var(--accent); border-color: var(--accent); transform: scale(1.1); }
+  .pin-err { font-size: 12.5px; font-weight: 700; color: #ef4444; min-height: 18px; margin-bottom: 10px; }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .pin-key {
+    height: 54px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    font-family: inherit; font-size: 20px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .pin-key:active { background: rgba(37,99,235,0.18); transform: scale(0.96); }
+  .pin-key.fn { font-size: 13.5px; font-weight: 700; color: var(--text-sub); }
+  .pin-keep {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--text-sub); font-weight: 600; cursor: pointer;
+  }
+  @keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .pin-shake { animation: pinShake 0.25s ease; }
 </style>
 </head>
 <body>
-<div class="app">
+<div id="pinLockScreen">
+  <div class="pin-box" id="pinBox">
+    <div class="pin-title">🔐 근무달력</div>
+    <div class="pin-sub">휴대폰 뒷자리 4자리를 입력하세요</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+    <div class="pin-pad" id="pinPad">
+      <button type="button" class="pin-key" data-k="1">1</button>
+      <button type="button" class="pin-key" data-k="2">2</button>
+      <button type="button" class="pin-key" data-k="3">3</button>
+      <button type="button" class="pin-key" data-k="4">4</button>
+      <button type="button" class="pin-key" data-k="5">5</button>
+      <button type="button" class="pin-key" data-k="6">6</button>
+      <button type="button" class="pin-key" data-k="7">7</button>
+      <button type="button" class="pin-key" data-k="8">8</button>
+      <button type="button" class="pin-key" data-k="9">9</button>
+      <button type="button" class="pin-key fn" data-k="clear">지움</button>
+      <button type="button" class="pin-key" data-k="0">0</button>
+      <button type="button" class="pin-key fn" data-k="back">⌫</button>
+    </div>
+    <label class="pin-keep"><input type="checkbox" id="pinKeepCheck" checked> 이 기기에서 로그인 유지</label>
+    <div style="margin-top:12px;font-size:11px;color:var(--text-sub);">개발자 : KIM DUJUNG · Ver 5.6</div>
+  </div>
+</div>
+<div class="app" id="mainAppContainer" style="display:none;">
   <div class="maker-credit">개발자 : KIM DUJUNG · Ver 5.6 (2026.12.14)</div>
   <div class="topbar">
     <div class="title-wrap">
@@ -1138,6 +1208,7 @@
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
       <button type="button" class="btn-ghost" id="headerLoginBtn" onclick="window.openLoginModal && window.openLoginModal()" style="font-weight:800;border-color:var(--accent);color:var(--accent);padding:6px 14px;min-width:110px;cursor:pointer;">🔐 로그인 · <span id="headerLoginName">김두정</span> ▾</button>
       <button class="btn-ghost" id="openSettingsBtn" style="padding:6px 9px;" aria-label="근무·연가 설정">⚙️</button>
+      <button type="button" class="btn-ghost" id="lockAppBtn" style="padding:6px 9px;" aria-label="화면 잠금">🔒</button>
     </div>
   </div>
 
@@ -2106,7 +2177,7 @@
 </script>
 
 <script>
-(function() {
+window.__initShiftApp = function(loginUser) {
   // Main Tab Switcher
   let activeMainTab = sessionStorage.getItem('shift_main_tab') || 'mycal';
   function wmoToInfo(code) {
@@ -2171,7 +2242,7 @@
   loadCpWeather();
 
   // Checkpoint Roster Data & Logic
-  const STAFF = [{"name": "남치규", "cp": "연일", "team": "A조", "off": [4, 11, 20, 25], "ot": [1, 8, 16], "leave": [], "phone": "010-7760-9369"}, {"name": "박성준", "cp": "연일", "team": "A조", "off": [5, 13, 25, 29], "ot": [1, 8, 22], "leave": [], "phone": "010-2509-0197"}, {"name": "문현", "cp": "연일", "team": "A조", "off": [5, 11, 19, 28], "ot": [8, 17, 25], "leave": [], "phone": "010-5144-9089"}, {"name": "서준", "cp": "연일", "team": "A조", "off": [1, 8, 14, 22], "ot": [5, 13, 19], "leave": [], "phone": "010-2915-6664"}, {"name": "김홍락", "cp": "연일", "team": "A조", "off": [4, 10, 17, 26], "ot": [2, 11, 16], "leave": [], "phone": "010-9601-5515"}, {"name": "김을민", "cp": "연일", "team": "B조", "off": [7, 12, 21, 28], "ot": [4, 13, 15], "leave": [], "phone": "010-3541-9591"}, {"name": "이광형", "cp": "연일", "team": "B조", "off": [3, 10, 18, 25], "ot": [4, 13, 21], "leave": [], "phone": "010-6769-0126"}, {"name": "이현호", "cp": "연일", "team": "B조", "off": [4, 13, 15, 24], "ot": [1, 10, 18], "leave": [], "phone": "010-8408-7007"}, {"name": "변세정", "cp": "연일", "team": "B조", "off": [6, 19, 27, 31], "ot": [1, 10, 15], "leave": [], "phone": "010-6348-2782"}, {"name": "최재현", "cp": "연일", "team": "B조", "off": [1, 9, 16, 24], "ot": [3, 10, 18], "leave": [], "phone": "010-3226-8034"}, {"name": "이상민", "cp": "연일", "team": "C조", "off": [8, 9, 20], "ot": [6, 11, 18], "leave": [], "gongga": true, "phone": "010-7586-2222"}, {"name": "김두정", "cp": "연일", "team": "C조", "off": [6, 8, 17], "ot": [2, 9], "leave": [], "phone": "010-9489-0312"}, {"name": "이규원", "cp": "연일", "team": "C조", "off": [11, 17, 24], "ot": [2, 8, 15], "leave": [], "phone": "010-9600-6638"}, {"name": "장원진", "cp": "연일", "team": "C조", "off": [9, 18, 23], "ot": [3, 11, 27], "leave": [], "phone": "010-2541-0934"}, {"name": "오세민", "cp": "연일", "team": "C조", "off": [2, 12, 21], "ot": [3, 8, 15], "leave": [], "phone": "010-2322-1422"}, {"name": "이병진", "cp": "연일", "team": "C조", "off": [14, 20, 21], "ot": [2, 8, 15], "leave": [], "phone": "010-3847-3873"}, {"name": "정대화", "cp": "강동", "team": "A조", "off": [2, 10, 16, 25], "ot": [1, 8, 17], "leave": [], "phone": "010-3565-5241"}, {"name": "김현진", "cp": "강동", "team": "A조", "off": [4, 14, 17, 28], "ot": [5, 13, 20], "leave": [], "phone": "010-9354-8923"}, {"name": "이종호", "cp": "강동", "team": "A조", "off": [5, 11, 22, 31], "ot": [2, 8, 16], "leave": [], "phone": "010-8575-7865"}, {"name": "이경훈", "cp": "강동", "team": "A조", "off": [1, 13, 26, 29], "ot": [2, 10, 17], "leave": [], "phone": "010-2616-8232"}, {"name": "백상윤", "cp": "강동", "team": "A조", "off": [5, 13, 19, 23], "ot": [1, 8, 17], "leave": [], "phone": "010-5412-7272"}, {"name": "김현식", "cp": "강동", "team": "B조", "off": [3, 15, 25, 31], "ot": [1, 19, 27], "leave": [], "phone": "010-3808-9369"}, {"name": "우길동", "cp": "강동", "team": "B조", "off": [6, 19, 21, 28], "ot": [4, 9, 25], "leave": [], "phone": "010-6501-5638"}, {"name": "권재구", "cp": "강동", "team": "B조", "off": [4, 12, 16, 24], "ot": [7, 18, 28], "leave": [], "phone": "010-6663-3323"}, {"name": "최용원", "cp": "강동", "team": "B조", "off": [7, 13, 18, 27], "ot": [6, 16, 22], "leave": [], "phone": "010-8518-8602"}, {"name": "신정하", "cp": "강동", "team": "B조", "off": [4, 12], "ot": [3, 10], "leave": [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31], "phone": "010-2810-2812"}, {"name": "신동욱", "cp": "강동", "team": "C조", "off": [12, 20, 24], "ot": [2, 9, 15], "leave": [], "phone": "010-3812-0831"}, {"name": "김대현", "cp": "강동", "team": "C조", "off": [6, 14, 21], "ot": [3, 11, 17], "leave": [], "phone": "010-4820-0075"}, {"name": "이용희", "cp": "강동", "team": "C조", "off": [8, 15, 27], "ot": [3, 14, 30], "leave": [], "phone": "010-2511-9651"}, {"name": "허선철", "cp": "강동", "team": "C조", "off": [11, 17, 30], "ot": [9, 18, 23], "leave": [], "phone": "010-9373-9382"}, {"name": "안상운", "cp": "강동", "team": "C조", "off": [14, 18, 29], "ot": [15, 23, 30], "leave": [], "phone": "010-4524-0003"}, {"name": "이희걸", "cp": "송라", "team": "B조", "off": [3, 16, 24, 31], "ot": [1, 10, 18], "leave": [], "phone": "010-8594-2763"}, {"name": "신현석", "cp": "송라", "team": "B조", "off": [7, 15, 22, 30], "ot": [1, 12, 19], "leave": [], "phone": "010-9434-8900"}, {"name": "안정현", "cp": "송라", "team": "B조", "off": [6, 18, 25, 31], "ot": [1, 9, 16], "leave": [], "phone": "010-2307-2620"}, {"name": "정철호", "cp": "송라", "team": "B조", "off": [1, 12, 21, 25], "ot": [6, 10, 16], "leave": [], "phone": "010-6509-6651"}, {"name": "한수덕", "cp": "송라", "team": "B조", "off": [4, 15, 16, 27], "ot": [6, 13, 21], "leave": [], "phone": "010-8233-7394"}, {"name": "박완수", "cp": "송라", "team": "C조", "off": [11, 15, 23], "ot": [2, 9, 17], "leave": [], "phone": "010-3852-3044"}, {"name": "권호용", "cp": "송라", "team": "C조", "off": [8, 21, 30], "ot": [2, 9, 17], "leave": [], "phone": "010-3534-3074"}, {"name": "김준욱", "cp": "송라", "team": "C조", "off": [14, 17, 24], "ot": [2, 9, 15], "leave": [], "phone": "010-3827-6369"}, {"name": "김정훈", "cp": "송라", "team": "C조", "off": [8, 20, 27], "ot": [2, 9, 17], "leave": [], "phone": "010-9473-9911"}, {"name": "정승호", "cp": "송라", "team": "C조", "off": [9, 20, 26], "ot": [2, 8, 15], "leave": [], "phone": "010-9418-9309"}, {"name": "최영복", "cp": "안강", "team": "A조", "off": [4, 10, 20, 23], "ot": [1, 8, 16], "leave": [], "phone": "010-8521-1319"}, {"name": "김규태", "cp": "안강", "team": "A조", "off": [5, 13, 19, 26], "ot": [4, 8, 17], "leave": [], "phone": "010-2572-0970"}, {"name": "이길재", "cp": "안강", "team": "A조", "off": [2, 13, 23, 31], "ot": [1, 11, 17], "leave": [], "phone": "010-4454-6188"}, {"name": "손영진", "cp": "안강", "team": "A조", "off": [5, 11, 16, 28], "ot": [2, 10, 20], "leave": [], "phone": "010-5845-1077"}, {"name": "김진홍", "cp": "안강", "team": "A조", "off": [7, 14, 17, 25], "ot": [2, 10, 20], "leave": [], "phone": "010-6637-7300"}, {"name": "장범수", "cp": "안강", "team": "B조", "off": [3, 21, 25, 31], "ot": [1, 12, 15], "leave": [], "phone": "010-6536-0683"}, {"name": "곽경정", "cp": "안강", "team": "B조", "off": [4, 21, 27, 31], "ot": [1, 9, 15], "leave": [], "phone": "010-8856-3883"}, {"name": "허진", "cp": "안강", "team": "B조", "off": [6, 10, 16, 24], "ot": [1, 9, 19], "leave": [], "phone": "010-3502-3265"}, {"name": "강용청", "cp": "안강", "team": "B조", "off": [1, 15, 22, 30], "ot": [10, 16, 24], "leave": [], "phone": "010-4171-5629"}, {"name": "신진우", "cp": "안강", "team": "B조", "off": [7, 18, 28, 30], "ot": [6, 13, 19], "leave": [], "phone": "010-9835-0204"}, {"name": "이만우", "cp": "안강", "team": "C조", "off": [8, 15, 23], "ot": [5, 9, 17], "leave": [], "phone": "010-4002-9797"}, {"name": "조길환", "cp": "안강", "team": "C조", "off": [12, 20, 26], "ot": [3, 9, 17], "leave": [], "phone": "010-9788-7788"}, {"name": "최석문", "cp": "안강", "team": "C조", "off": [14, 21, 26], "ot": [2, 9, 18], "leave": [], "phone": "010-2531-2240"}, {"name": "양문수", "cp": "안강", "team": "C조", "off": [8, 17, 24], "ot": [2, 12, 20], "leave": [], "phone": "010-3806-9229"}, {"name": "김태근", "cp": "안강", "team": "C조", "off": [11, 20, 30], "ot": [2, 12, 18], "leave": [], "phone": "010-2664-0425"}, {"name": "정재영", "cp": "안강", "team": "C조", "off": [5, 12, 18], "ot": [3, 8, 15], "leave": [], "phone": "010-4607-3015"}];
+  const STAFF = window.__DECRYPTED_STAFF || [];
   const CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
   function getChosung(str) {
     let res = '';
@@ -3371,69 +3442,7 @@
   })();
 
   // ==================== 비상연락망 (CONTACTS) ====================
-  const CONTACT_SECTIONS = [
-    {
-      id: 'admin',
-      title: '📋 행정사무원',
-      items: [
-        { name: '이명준', role: '행정사무원', phone: '010-9545-3535', cat: 'admin' },
-        { name: '김성수', role: '행정사무원', phone: '010-8577-5050', cat: 'admin' }
-      ]
-    },
-    {
-      id: 'phones',
-      title: '📱 검문소 업무폰',
-      items: [
-        { name: '시설과 업무폰', role: '업무폰', phone: '010-8505-2561', cat: 'phones' },
-        { name: '강동검문소 업무폰', role: '업무폰', phone: '010-4417-2567', cat: 'phones' },
-        { name: '안강검문소 업무폰', role: '업무폰', phone: '010-3521-1390', cat: 'phones' },
-        { name: '송라검문소 업무폰', role: '업무폰', phone: '010-9374-8876', cat: 'phones' },
-        { name: '연일검문소 업무폰', role: '업무폰', phone: '010-9229-1437', cat: 'phones' }
-      ]
-    },
-    {
-      id: 'checkpoints',
-      title: '🏢 검문소 유선 전화 & 팩스',
-      items: [
-        { name: '연일검문소', role: '검문소', tel: '054-285-1437', fax: '054-285-1438', cat: 'checkpoints' },
-        { name: '강동검문소', role: '검문소', tel: '054-762-8741', fax: '054-762-8749', cat: 'checkpoints' },
-        { name: '안강검문소', role: '검문소', tel: '054-762-0472', fax: '054-762-0478', cat: 'checkpoints' },
-        { name: '송라검문소', role: '검문소', tel: '054-241-5976', fax: '054-241-5978', cat: 'checkpoints' }
-      ]
-    },
-    {
-      id: 'org',
-      title: '🏛️ 국토교통부 과·출장소 & 담당자',
-      items: [
-        { name: '운영지원과', role: '국토부', tel: '054-260-2511', fax: '054-260-2529', cat: 'org' },
-        { name: '시설안전관리과', role: '국토부', tel: '054-260-2561', fax: '054-260-2571', cat: 'org' },
-        { name: '도로안전운영과', role: '국토부', tel: '054-260-2531', fax: '054-260-2549', cat: 'org' },
-        { name: '울진출장소', role: '출장소', tel: '054-781-5735', fax: '054-781-5736', cat: 'org' },
-        { name: '이석관', role: '담당자', tel: '054-260-2568', phone: '010-6209-0308', cat: 'org' },
-        { name: '최양준', role: '근태신청 담당', tel: '054-260-2570', phone: '010-9531-6497', cat: 'org' },
-        { name: '김성수', role: '담당자', tel: '054-260-2573', phone: '010-8577-5050', cat: 'org' },
-        { name: '강성욱', role: '담당자', tel: '054-260-2562', phone: '010-8598-5901', cat: 'org' },
-        { name: '조사실 김영우', role: '조사실', tel: '054-260-2594', phone: '010-3548-9093', cat: 'org' },
-        { name: '수입징수 이재향', role: '수입징수', tel: '054-260-2522', cat: 'org' },
-        { name: '당직실', role: '당직실', tel: '054-260-2555', cat: 'org' }
-      ]
-    },
-    {
-      id: 'partners',
-      title: '🔧 시스템·장비 협력업체',
-      items: [
-        { name: '뉴플러스 서태종', role: '협력업체', phone: '010-7484-8932', cat: 'partners' },
-        { name: '뉴플러스 조영진', role: '협력업체', phone: '010-2728-1993', cat: 'partners' },
-        { name: '신도리코 잉크토너', role: '협력업체', phone: '010-4412-0188', cat: 'partners' },
-        { name: 'SAT 박종욱', role: '협력업체', phone: '010-4444-4246', cat: 'partners' },
-        { name: 'SAT 김민재', role: '협력업체', phone: '010-7207-4599', cat: 'partners' },
-        { name: '우진TNS (과태료 시스템)', role: '과태료 시스템', tel: '02-6326-3642', cat: 'partners' },
-        { name: '새솔 하영수 (CCTV)', role: 'CCTV 유지보수', phone: '010-4536-0111', cat: 'partners' },
-        { name: '장비계 양재성', role: '장비계', tel: '054-260-2543', phone: '010-7336-9296', cat: 'partners' },
-        { name: '지문인식 원컴퓨터', role: '지문인식', phone: '010-9340-6500', cat: 'partners' }
-      ]
-    }
-  ];
+  const CONTACT_SECTIONS = window.__DECRYPTED_CONTACTS || [];
 
   let contactCatFilter = 'all';
   let contactQuery = '';
@@ -3740,102 +3749,140 @@
     }
   });
 
+
+  if (loginUser && typeof window.__STAFF !== 'undefined') {
+    const u = window.__STAFF.find(s => s.name === loginUser);
+    if (u && typeof window.__autoSyncStaffProfile === 'function') {
+      window.__autoSyncStaffProfile(u.name);
+    }
+  }
+};
+
+</script>
+
+
+<script>
+(function() {
+  const ENC = {"iv": "QD3XKtt11BGOKWyX", "ct": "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", "wraps": [{"s": "tYolZcpFRQIv+IjY1U/1DQ==", "i": "pyD91lCl0nn33iiy", "c": "luQ0CBaOOgVkT8XWNUrqr8YNHozhroDj/hAtcu881SSWzfPlMSCuVJ0DkiusO34gznF380ldpkm9TJQuF+/ohKx+Q3wmjBgPd9bmO0xZ+GbljrjOWPlY9FF70l0="}, {"s": "Ff/C6YkPDMfv2N00mReY/Q==", "i": "z+4iPh01I9jgoCXF", "c": "q4CBDWOuGIzRJzsVxf/q3+SsSbC2PsF/7clf86dIVzPZ0aFUJ9kCNyJNep09YK5mP/Z7C8BQJOgACELihATADBLlXl6D+FjapxnlyZayuc8BUJrWu4zPPRAnD5o="}, {"s": "v0f9fNq9OZQK/1q8aeYFbg==", "i": "+xfRwxby7S15SlvU", "c": "fbnciUM8U6SVUFCSChnRHYYP/craLnja7BKG/VfOHb5fl1Uo/s7B8EYASspkkXFB3Y36e2nVCkamkIwmuOo0kYghDazuMIlYFNO7uHA9jj6lT5D+mOqjdwIdja8="}, {"s": "0fDyC+sEVfPzfmnmlFULSg==", "i": "UPwnam28Yuyhkh7p", "c": "7J1ZE33S0vrbbCYH8dVmB8wDbWdItmVyyyo+VVZOlP0uCf5uc99OtSeYthlawrGlrKd7rrWEVjelrqimV91/5hEL06VN8zA88H5MJx0XyoiYeVFFrT9Mh+i5v3Y="}, {"s": "3Bb45K/YW6rtY1gjj0a/9g==", "i": "M6gdPCJ6MHsvBTPe", "c": "IDw57uuBLVKrOkhgs29f1COeObB8jtOuP+uS/jPgcDdiyXhjDOhOQbgQ+wP+y3e0hG4ALb0ciqSd3CuFxqxuj+GwR/HYSbxUJ1jz+h/SvTmhHJ57YOjqAmZsju0="}, {"s": "X3+xFbFhnECAud4lCh8GzQ==", "i": "zqJpP4l2Hq2SNZXC", "c": "wp1cPeky0FikhTDM395KrIGM8mcXfA2xdEssDCzcyx97kpVg5w7ly0dfXuAcCtDFLLDwQ46o1q9I4u/Vuq8LLI83PE05gm0yaCTayn3b8dOWLcsZysoDh2PBG58="}, {"s": "KR9sQuUlMW4A3GfGE/Vw4Q==", "i": "x0rMNncqwY5EEaM2", "c": "3ZiqN+keKbZ7d/B7SURTveTqFwHTM2f7jNbyuii9zuGuFVtMa1S1Ssrwydu29G7MyU5rGOZKFQr0sk0BTMnkV87/6n1u8qXdRoTUAzmcKudtEU8g4rwMqgPsYZA="}, {"s": "J/ISLyhJknPpmyhuEbdslw==", "i": "p0FQ4+NVsUInF/yK", "c": "5PRTGelaJcYsTxUndFwxklT5IPu3bPCU7Cm7nKrw6OLGL+KY6ttofN0q5PjNQymg7z/+YyNRPZ7vdAmfvEtaxBaf+BqR8myylVgcUnFVWI7drH1BEemkfPJ9aRY="}, {"s": "s+bZJ3cG7Jk5WtlrDPp7hA==", "i": "/sEdilCq0xFBSmOq", "c": "WSXj06qwqOHxr6iEOUNqIn1I0l8ySeXehLs31Om9Z6MjtAkM/Sgjy3p8J/+cEbvRvQRlvpXK/3A8m2wjHt+kyXgtW7JOY8RNudwhH3sXq8yKQ7UazzrIHpBvG7M="}]};
+  const PIN_STORE_KEY = 'shift_cal_pin_session_v1';
+  let pinBuf = '';
+
+  function b64ToBuf(b64) {
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  async function tryUnlockWithPin(pin) {
+    const encUtf8 = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', encUtf8.encode(pin), 'PBKDF2', false, ['deriveKey']);
+    for (const w of ENC.wraps) {
+      try {
+        const wrapKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBuf(w.s), iterations: 50000, hash: 'SHA-256' },
+          baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+        );
+        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(w.i) }, wrapKey, b64ToBuf(w.c));
+        const info = JSON.parse(new TextDecoder().decode(dec));
+        const masterKey = await crypto.subtle.importKey('raw', b64ToBuf(info.key), 'AES-GCM', false, ['decrypt']);
+        const mainDec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(ENC.iv) }, masterKey, b64ToBuf(ENC.ct));
+        const payload = JSON.parse(new TextDecoder().decode(mainDec));
+        return { user: info.user, payload };
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function renderDots() {
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    dots.forEach((d, i) => d.classList.toggle('filled', i < pinBuf.length));
+  }
+
+  async function completePinAttempt() {
+    const errEl = document.getElementById('pinErr');
+    const box = document.getElementById('pinBox');
+    if (errEl) errEl.textContent = '확인 중...';
+    const res = await tryUnlockWithPin(pinBuf);
+    if (!res) {
+      if (errEl) errEl.textContent = '등록된 번호가 아닙니다';
+      if (box) {
+        box.classList.remove('pin-shake');
+        void box.offsetWidth;
+        box.classList.add('pin-shake');
+      }
+      pinBuf = '';
+      renderDots();
+      return;
+    }
+    const keep = document.getElementById('pinKeepCheck');
+    if (keep && keep.checked) {
+      try { localStorage.setItem(PIN_STORE_KEY, pinBuf); } catch (e) {}
+    } else {
+      try { localStorage.removeItem(PIN_STORE_KEY); } catch (e) {}
+    }
+    window.__DECRYPTED_STAFF = res.payload.staff;
+    window.__DECRYPTED_CONTACTS = res.payload.contacts;
+    document.getElementById('pinLockScreen').style.display = 'none';
+    document.getElementById('mainAppContainer').style.display = 'block';
+    if (typeof window.__initShiftApp === 'function') {
+      window.__initShiftApp(res.user);
+    }
+  }
+
+  document.querySelectorAll('#pinPad .pin-key').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.k;
+      const errEl = document.getElementById('pinErr');
+      if (errEl) errEl.textContent = '';
+      if (k === 'clear') { pinBuf = ''; renderDots(); return; }
+      if (k === 'back') { pinBuf = pinBuf.slice(0, -1); renderDots(); return; }
+      if (pinBuf.length < 4) {
+        pinBuf += k;
+        renderDots();
+        if (pinBuf.length === 4) completePinAttempt();
+      }
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    const lockEl = document.getElementById('pinLockScreen');
+    if (!lockEl || lockEl.style.display === 'none') return;
+    if (/^[0-9]$/.test(e.key) && pinBuf.length < 4) {
+      pinBuf += e.key; renderDots();
+      if (pinBuf.length === 4) completePinAttempt();
+    } else if (e.key === 'Backspace') {
+      pinBuf = pinBuf.slice(0, -1); renderDots();
+    }
+  });
+
+  const lockBtn = document.getElementById('lockAppBtn');
+  if (lockBtn) {
+    lockBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(PIN_STORE_KEY); } catch (e) {}
+      location.reload();
+    });
+  }
+
+  // Auto-unlock if saved on this device
+  (async function autoCheckSavedPin() {
+    try {
+      const savedPin = localStorage.getItem(PIN_STORE_KEY);
+      if (savedPin && savedPin.length === 4) {
+        const res = await tryUnlockWithPin(savedPin);
+        if (res) {
+          window.__DECRYPTED_STAFF = res.payload.staff;
+          window.__DECRYPTED_CONTACTS = res.payload.contacts;
+          document.getElementById('pinLockScreen').style.display = 'none';
+          document.getElementById('mainAppContainer').style.display = 'block';
+          if (typeof window.__initShiftApp === 'function') {
+            window.__initShiftApp(res.user);
+          }
+        }
+      }
+    } catch (e) {}
+  })();
 })();
 </script>
-<div id="telAllowlist" style="display:none;" aria-hidden="true">
-  <a id="stel_01023072620" href="tel:01023072620">01023072620</a>
-  <a id="stel_01023221422" href="tel:01023221422">01023221422</a>
-  <a id="stel_01025090197" href="tel:01025090197">01025090197</a>
-  <a id="stel_01025119651" href="tel:01025119651">01025119651</a>
-  <a id="stel_01025312240" href="tel:01025312240">01025312240</a>
-  <a id="stel_01025410934" href="tel:01025410934">01025410934</a>
-  <a id="stel_01025720970" href="tel:01025720970">01025720970</a>
-  <a id="stel_01026168232" href="tel:01026168232">01026168232</a>
-  <a id="stel_01026640425" href="tel:01026640425">01026640425</a>
-  <a id="stel_01027281993" href="tel:01027281993">01027281993</a>
-  <a id="stel_01028102812" href="tel:01028102812">01028102812</a>
-  <a id="stel_01029156664" href="tel:01029156664">01029156664</a>
-  <a id="stel_01032268034" href="tel:01032268034">01032268034</a>
-  <a id="stel_01035023265" href="tel:01035023265">01035023265</a>
-  <a id="stel_01035211390" href="tel:01035211390">01035211390</a>
-  <a id="stel_01035343074" href="tel:01035343074">01035343074</a>
-  <a id="stel_01035419591" href="tel:01035419591">01035419591</a>
-  <a id="stel_01035489093" href="tel:01035489093">01035489093</a>
-  <a id="stel_01035655241" href="tel:01035655241">01035655241</a>
-  <a id="stel_01038069229" href="tel:01038069229">01038069229</a>
-  <a id="stel_01038089369" href="tel:01038089369">01038089369</a>
-  <a id="stel_01038120831" href="tel:01038120831">01038120831</a>
-  <a id="stel_01038276369" href="tel:01038276369">01038276369</a>
-  <a id="stel_01038473873" href="tel:01038473873">01038473873</a>
-  <a id="stel_01038523044" href="tel:01038523044">01038523044</a>
-  <a id="stel_01040029797" href="tel:01040029797">01040029797</a>
-  <a id="stel_01041715629" href="tel:01041715629">01041715629</a>
-  <a id="stel_01044120188" href="tel:01044120188">01044120188</a>
-  <a id="stel_01044172567" href="tel:01044172567">01044172567</a>
-  <a id="stel_01044444246" href="tel:01044444246">01044444246</a>
-  <a id="stel_01044546188" href="tel:01044546188">01044546188</a>
-  <a id="stel_01045240003" href="tel:01045240003">01045240003</a>
-  <a id="stel_01045360111" href="tel:01045360111">01045360111</a>
-  <a id="stel_01046073015" href="tel:01046073015">01046073015</a>
-  <a id="stel_01048200075" href="tel:01048200075">01048200075</a>
-  <a id="stel_01051449089" href="tel:01051449089">01051449089</a>
-  <a id="stel_01054127272" href="tel:01054127272">01054127272</a>
-  <a id="stel_01058451077" href="tel:01058451077">01058451077</a>
-  <a id="stel_01062090308" href="tel:01062090308">01062090308</a>
-  <a id="stel_01063482782" href="tel:01063482782">01063482782</a>
-  <a id="stel_01065015638" href="tel:01065015638">01065015638</a>
-  <a id="stel_01065096651" href="tel:01065096651">01065096651</a>
-  <a id="stel_01065360683" href="tel:01065360683">01065360683</a>
-  <a id="stel_01066377300" href="tel:01066377300">01066377300</a>
-  <a id="stel_01066633323" href="tel:01066633323">01066633323</a>
-  <a id="stel_01067690126" href="tel:01067690126">01067690126</a>
-  <a id="stel_01072074599" href="tel:01072074599">01072074599</a>
-  <a id="stel_01073369296" href="tel:01073369296">01073369296</a>
-  <a id="stel_01074848932" href="tel:01074848932">01074848932</a>
-  <a id="stel_01075862222" href="tel:01075862222">01075862222</a>
-  <a id="stel_01077609369" href="tel:01077609369">01077609369</a>
-  <a id="stel_01082337394" href="tel:01082337394">01082337394</a>
-  <a id="stel_01084087007" href="tel:01084087007">01084087007</a>
-  <a id="stel_01085052561" href="tel:01085052561">01085052561</a>
-  <a id="stel_01085188602" href="tel:01085188602">01085188602</a>
-  <a id="stel_01085211319" href="tel:01085211319">01085211319</a>
-  <a id="stel_01085757865" href="tel:01085757865">01085757865</a>
-  <a id="stel_01085775050" href="tel:01085775050">01085775050</a>
-  <a id="stel_01085942763" href="tel:01085942763">01085942763</a>
-  <a id="stel_01085985901" href="tel:01085985901">01085985901</a>
-  <a id="stel_01088563883" href="tel:01088563883">01088563883</a>
-  <a id="stel_01092291437" href="tel:01092291437">01092291437</a>
-  <a id="stel_01093406500" href="tel:01093406500">01093406500</a>
-  <a id="stel_01093548923" href="tel:01093548923">01093548923</a>
-  <a id="stel_01093739382" href="tel:01093739382">01093739382</a>
-  <a id="stel_01093748876" href="tel:01093748876">01093748876</a>
-  <a id="stel_01094189309" href="tel:01094189309">01094189309</a>
-  <a id="stel_01094348900" href="tel:01094348900">01094348900</a>
-  <a id="stel_01094739911" href="tel:01094739911">01094739911</a>
-  <a id="stel_01094890312" href="tel:01094890312">01094890312</a>
-  <a id="stel_01095316497" href="tel:01095316497">01095316497</a>
-  <a id="stel_01095453535" href="tel:01095453535">01095453535</a>
-  <a id="stel_01096006638" href="tel:01096006638">01096006638</a>
-  <a id="stel_01096015515" href="tel:01096015515">01096015515</a>
-  <a id="stel_01097887788" href="tel:01097887788">01097887788</a>
-  <a id="stel_01098350204" href="tel:01098350204">01098350204</a>
-  <a id="stel_0263263642" href="tel:0263263642">0263263642</a>
-  <a id="stel_0542415976" href="tel:0542415976">0542415976</a>
-  <a id="stel_0542602511" href="tel:0542602511">0542602511</a>
-  <a id="stel_0542602522" href="tel:0542602522">0542602522</a>
-  <a id="stel_0542602531" href="tel:0542602531">0542602531</a>
-  <a id="stel_0542602543" href="tel:0542602543">0542602543</a>
-  <a id="stel_0542602555" href="tel:0542602555">0542602555</a>
-  <a id="stel_0542602561" href="tel:0542602561">0542602561</a>
-  <a id="stel_0542602562" href="tel:0542602562">0542602562</a>
-  <a id="stel_0542602568" href="tel:0542602568">0542602568</a>
-  <a id="stel_0542602570" href="tel:0542602570">0542602570</a>
-  <a id="stel_0542602573" href="tel:0542602573">0542602573</a>
-  <a id="stel_0542602594" href="tel:0542602594">0542602594</a>
-  <a id="stel_0542851437" href="tel:0542851437">0542851437</a>
-  <a id="stel_0547620472" href="tel:0547620472">0547620472</a>
-  <a id="stel_0547628741" href="tel:0547628741">0547628741</a>
-  <a id="stel_0547815735" href="tel:0547815735">0547815735</a>
-</div>
 </body>
 </html>
