@@ -589,8 +589,8 @@
   }
   .lf-types {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
   .lf-type-btn {
     appearance: none;
@@ -624,25 +624,43 @@
     line-height: 1.55;
     resize: vertical;
   }
+  .dial-range-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dial-card {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 6px;
+    min-width: 0;
+  }
+  .dial-card-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-sub);
+    text-align: center;
+    margin-bottom: 5px;
+  }
   .dial-box {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 8px 12px;
+    gap: 4px;
   }
   .dial-col {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
+    min-width: 0;
+    flex: 1;
+    max-width: 58px;
   }
   .dial-wheel {
     height: 108px;
-    width: 76px;
+    width: 100%;
     overflow-y: auto;
     scroll-snap-type: y mandatory;
     -webkit-overflow-scrolling: touch;
@@ -650,6 +668,16 @@
     border-radius: 10px;
     background: var(--surface);
     scrollbar-width: none;
+  }
+  .dial-summary-pill {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+    background: rgba(37, 99, 235, 0.1);
+    border-radius: 9px;
+    padding: 6px 10px;
   }
   .dial-wheel::-webkit-scrollbar { display: none; }
   .dial-pad { height: 36px; }
@@ -1364,6 +1392,7 @@
         <div class="lf-types" id="lfTypeRow">
           <button type="button" class="lf-type-btn" data-lftype="연가">연가</button>
           <button type="button" class="lf-type-btn" data-lftype="병가">병가</button>
+          <button type="button" class="lf-type-btn" data-lftype="외출">외출</button>
           <button type="button" class="lf-type-btn" data-lftype="조퇴">조퇴</button>
           <button type="button" class="lf-type-btn" data-lftype="지참">지참</button>
           <button type="button" class="lf-type-btn" data-lftype="자녀돌봄">자녀돌봄</button>
@@ -1383,16 +1412,34 @@
 
       <div id="lfDetailWrap" style="display:none;gap:8px;">
         <div id="lfDialWrap" style="display:none;">
-          <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin-bottom:4px;">시간 다이얼 (위아래로 밀어 선택)</div>
-          <div class="dial-box">
-            <div class="dial-col">
-              <div class="dial-wheel" id="dialHourWheel"></div>
+          <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin-bottom:4px;">시간 다이얼 (시작 · 종료 위아래로 밀어 선택)</div>
+          <div class="dial-range-grid">
+            <div class="dial-card">
+              <div class="dial-card-title">시작 시간</div>
+              <div class="dial-box">
+                <div class="dial-col">
+                  <div class="dial-wheel" id="dialHourWheel"></div>
+                </div>
+                <div style="font-size:17px;font-weight:900;color:var(--text-sub);">:</div>
+                <div class="dial-col">
+                  <div class="dial-wheel" id="dialMinWheel"></div>
+                </div>
+              </div>
             </div>
-            <div style="font-size:20px;font-weight:900;color:var(--text-sub);">:</div>
-            <div class="dial-col">
-              <div class="dial-wheel" id="dialMinWheel"></div>
+            <div class="dial-card">
+              <div class="dial-card-title">종료 시간</div>
+              <div class="dial-box">
+                <div class="dial-col">
+                  <div class="dial-wheel" id="dialEndHourWheel"></div>
+                </div>
+                <div style="font-size:17px;font-weight:900;color:var(--text-sub);">:</div>
+                <div class="dial-col">
+                  <div class="dial-wheel" id="dialEndMinWheel"></div>
+                </div>
+              </div>
             </div>
           </div>
+          <div class="dial-summary-pill" id="lfDialSummary">13:00 ~ 17:00 (총 4시간)</div>
         </div>
         <div>
           <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin-bottom:4px;" id="lfDetailLabel">사유 (선택)</div>
@@ -3029,12 +3076,17 @@ window.__initShiftApp = function(loginUser) {
     const dialWrap = document.getElementById('lfDialWrap');
     const hourWheel = document.getElementById('dialHourWheel');
     const minWheel = document.getElementById('dialMinWheel');
+    const endHourWheel = document.getElementById('dialEndHourWheel');
+    const endMinWheel = document.getElementById('dialEndMinWheel');
+    const dialSummaryEl = document.getElementById('lfDialSummary');
     if (!staffSel || !dateInp) return;
 
     let lfType = '';
     let lfHasCert = null;
-    let dialHour = '14';
+    let dialHour = '13';
     let dialMin = '00';
+    let dialEndHour = '17';
+    let dialEndMin = '00';
     let dialTouched = false;
     dateInp.value = lastRealDateStr || '2026-12-20';
     STAFF.forEach(s => {
@@ -3084,8 +3136,29 @@ window.__initShiftApp = function(loginUser) {
 
     const hoursList = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
     const minsList = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
-    buildDial(hourWheel, hoursList, dialHour, v => { dialHour = v; updateLeaveForm(); });
-    buildDial(minWheel, minsList, dialMin, v => { dialMin = v; updateLeaveForm(); });
+
+    function getDialDurationInfo() {
+      const sM = parseInt(dialHour, 10) * 60 + parseInt(dialMin, 10);
+      const eM = parseInt(dialEndHour, 10) * 60 + parseInt(dialEndMin, 10);
+      const diff = eM > sM ? (eM - sM) : (eM < sM ? (1440 - sM + eM) : 0);
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      const durText = m === 0 ? `총 ${h}시간` : (h === 0 ? `총 ${m}분` : `총 ${h}시간 ${m}분`);
+      const rangeText = `${dialHour}:${dialMin} ~ ${dialEndHour}:${dialEndMin} (${durText})`;
+      return { diff, hrs: Math.round((diff / 60) * 10) / 10, durText, rangeText };
+    }
+
+    function updateDialSummary() {
+      if (dialSummaryEl) {
+        dialSummaryEl.textContent = getDialDurationInfo().rangeText;
+      }
+    }
+
+    buildDial(hourWheel, hoursList, dialHour, v => { dialHour = v; updateDialSummary(); updateLeaveForm(); });
+    buildDial(minWheel, minsList, dialMin, v => { dialMin = v; updateDialSummary(); updateLeaveForm(); });
+    buildDial(endHourWheel, hoursList, dialEndHour, v => { dialEndHour = v; updateDialSummary(); updateLeaveForm(); });
+    buildDial(endMinWheel, minsList, dialEndMin, v => { dialEndMin = v; updateDialSummary(); updateLeaveForm(); });
+    updateDialSummary();
 
     function renderMgrState() {
       let mn = '최양준', mp = '010-9531-6497';
@@ -3209,9 +3282,9 @@ window.__initShiftApp = function(loginUser) {
         const dis = (diseaseInp.value || '').trim();
         lines.push(`병  명 : ${dis}`);
         lines.push(`진단서 : ${lfHasCert === null ? '' : (lfHasCert ? '첨부' : '미첨부')}`);
-      } else if (lfType === '조퇴' || lfType === '지참') {
+      } else if (lfType === '외출' || lfType === '조퇴' || lfType === '지참') {
         const det = (detailInp.value || '').trim();
-        lines.push(`시  간 : ${dialTouched ? (dialHour + ':' + dialMin) : ''}`);
+        lines.push(`시  간 : ${dialTouched ? getDialDurationInfo().rangeText : ''}`);
         lines.push(`사  유 : ${det}`);
       } else if (lfType) {
         const det = (detailInp.value || '').trim();
@@ -3251,19 +3324,27 @@ window.__initShiftApp = function(loginUser) {
           diseaseWrap.style.display = 'grid';
           detailWrap.style.display = 'none';
           if (dialWrap) dialWrap.style.display = 'none';
-        } else if (lfType === '조퇴' || lfType === '지참') {
+        } else if (lfType === '외출' || lfType === '조퇴' || lfType === '지참') {
           diseaseWrap.style.display = 'none';
           detailWrap.style.display = 'grid';
           if (dialWrap) dialWrap.style.display = 'block';
           detailLabel.textContent = '사유 (선택)';
           dialTouched = false;
-          if (lfType === '지참') {
-            dialHour = '08'; dialMin = '30';
+          if (lfType === '외출') {
+            dialHour = '13'; dialMin = '00';
+            dialEndHour = '17'; dialEndMin = '00';
+          } else if (lfType === '지참') {
+            dialHour = '07'; dialMin = '00';
+            dialEndHour = '09'; dialEndMin = '00';
           } else {
             dialHour = '14'; dialMin = '00';
+            dialEndHour = '19'; dialEndMin = '00';
           }
-          buildDial(hourWheel, hoursList, dialHour, v => { dialTouched = true; dialHour = v; updateLeaveForm(); });
-          buildDial(minWheel, minsList, dialMin, v => { dialTouched = true; dialMin = v; updateLeaveForm(); });
+          buildDial(hourWheel, hoursList, dialHour, v => { dialTouched = true; dialHour = v; updateDialSummary(); updateLeaveForm(); });
+          buildDial(minWheel, minsList, dialMin, v => { dialTouched = true; dialMin = v; updateDialSummary(); updateLeaveForm(); });
+          buildDial(endHourWheel, hoursList, dialEndHour, v => { dialTouched = true; dialEndHour = v; updateDialSummary(); updateLeaveForm(); });
+          buildDial(endMinWheel, minsList, dialEndMin, v => { dialTouched = true; dialEndMin = v; updateDialSummary(); updateLeaveForm(); });
+          updateDialSummary();
         } else {
           diseaseWrap.style.display = 'none';
           detailWrap.style.display = 'grid';
@@ -3377,7 +3458,9 @@ window.__initShiftApp = function(loginUser) {
         leaveType = 'annual';
         memo = `${lfType}${detailInp.value.trim() ? ' · ' + detailInp.value.trim() : ''}`;
       }
-      const hrs = (lfType === '조퇴' || lfType === '지참') ? 4 : 8;
+      const hrs = (lfType === '외출' || lfType === '조퇴' || lfType === '지참')
+        ? (getDialDurationInfo().hrs || 4)
+        : 8;
       if (typeof window.__applyLeaveRecord === 'function') {
         window.__applyLeaveRecord(iso, leaveType, hrs, memo);
       }
