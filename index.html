@@ -2,6 +2,9 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="no">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,6 +14,26 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='66' font-size='54' text-anchor='middle'%3E%F0%9F%97%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>주·야·비 근무 &amp; 연가·병가 달력</title>
 <!-- v2.7 force cache update: text-align center on all headers -->
+<script>
+(function() {
+  var APP_VERSION = '5.8';
+  if (typeof location !== 'undefined' && location.hostname && location.hostname.indexOf('github.io') !== -1) {
+    var key = 'shift_cal_ver_checked_' + APP_VERSION;
+    if (!sessionStorage.getItem(key)) {
+      fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' })
+        .then(function(r) { return r.ok ? r.text() : ''; })
+        .then(function(html) {
+          var m = html && html.match(/var APP_VERSION = '([^']+)'/);
+          if (m && m[1] && m[1] !== APP_VERSION) {
+            sessionStorage.setItem(key, '1');
+            location.replace(location.pathname + '?v=' + m[1] + '_' + Date.now());
+          }
+        })
+        .catch(function() {});
+    }
+  }
+})();
+</script>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -1224,11 +1247,11 @@
       <button type="button" class="pin-key fn" data-k="back">⌫</button>
     </div>
     <div style="font-size:12px;color:var(--text-sub);font-weight:600;">최초 1회 인증 시 이 기기에 본인 전용으로 고정됩니다</div>
-    <div style="margin-top:12px;font-size:11px;color:var(--text-sub);">개발자 : DUJUNG &amp; 85번 비서 · Ver 5.7</div>
+    <div style="margin-top:12px;font-size:11px;color:var(--text-sub);">개발자 : DUJUNG &amp; 85번 비서 · Ver 5.8</div>
   </div>
 </div>
 <div class="app" id="mainAppContainer" style="display:none;">
-  <div class="maker-credit">개발자 : DUJUNG &amp; 85번 비서 · Ver 5.7 (2026.12.15)</div>
+  <div class="maker-credit">개발자 : DUJUNG &amp; 85번 비서 · Ver 5.8 (2026.12.15)</div>
   <div class="topbar">
     <div class="title-wrap">
       <h1>🗓️ 주·야·비 근무 &amp; 연가·병가 달력</h1>
